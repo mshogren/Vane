@@ -181,7 +181,11 @@ class OpenAILLM extends BaseLLM<OpenAIConfig> {
                 existingCall.arguments += tc.function?.arguments || '';
                 return {
                   ...existingCall,
-                  arguments: parse(existingCall.arguments),
+                  // Some OpenAI-compatible providers (OpenRouter among them) send
+                  // a second tool-call delta with an empty arguments string.
+                  // partial-json throws " is empty" on that, which killed the
+                  // whole search with an unhandled rejection.
+                  arguments: parse(existingCall.arguments || '{}'),
                 };
               }
             }) || [],
